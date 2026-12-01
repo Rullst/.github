@@ -6,7 +6,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Rullst/Rullst/main/images/readme/hero-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Rullst/Rullst/main/images/readme/hero-light.svg">
-    <img src="https://raw.githubusercontent.com/Rullst/Rullst/main/images/readme/hero-dark-static.webp" alt="Rullst — build secure apps in Rust without the suffering. Batteries included, secure by default, designed for humans and AI." width="100%">
+    <img src="https://raw.githubusercontent.com/Rullst/Rullst/main/images/readme/hero-dark-static.webp" alt="Rullst — build secure apps in Rust without the suffering. Batteries included, secure by default, designed for humans and AI. (Without RULLST_ENV=production or staging, an application runs as development, where the WAF only logs.)" width="100%">
   </picture>
 </p>
 
@@ -49,7 +49,7 @@ With Rust installed ([rustup.rs](https://rustup.rs/)):
 
 <!-- first-hour: quickstart -->
 ```bash
-cargo install cargo-rullst --version =13.0.0-alpha.6 --locked
+cargo install cargo-rullst --version =13.0.0-rc.2 --locked
 cargo rullst new my_app    # choose the Blank, API or SaaS starter
 cd my_app
 cargo rullst dev           # rebuilds and restarts every time you save
@@ -212,9 +212,16 @@ How far each built-in integration has been tested:
 
 | Status | Integrations |
 | :--- | :--- |
-| **Used with real accounts** | Stripe (real payments); InfinitePay (a real Pix payment); Bunny Stream, Resend, SMTP mail, Google Gemini, Google sign-in and GitHub sign-in (used by the maintainer's production applications, with no automated test against a live account); PostgreSQL and SQLite (in production in the maintainer's applications, besides CI); the OpenAI-compatible AI adapter (validated with Groq, an OpenAI-compatible provider, not with OpenAI) |
+| **Used with real accounts** | Stripe (real purchases in the maintainer's production SaaS, with no recorded acceptance run and no automated test against a live account); InfinitePay (a real Pix payment in the 13.0.0-alpha.5 acceptance run and a real credit card payment in a test application); Bunny Stream, Resend, SMTP mail, Google Gemini, Google sign-in and GitHub sign-in (used by the maintainer's production applications, with no automated test against a live account); PostgreSQL and SQLite (in production in the maintainer's applications, besides CI); the OpenAI-compatible AI adapter (validated with Groq, an OpenAI-compatible provider, not with OpenAI) |
 | **Tested in CI against servers in local containers** | MySQL and MariaDB; Redis (cache, queues, rate limits, ORM data structures and Redis Streams messaging); SurrealDB; Turso/libSQL (the `libsql-server` image, which is `sqld`); Meilisearch search; pgvector; S3-compatible storage (a Garage server) |
 | **Offline only: mock mode, local fixtures or a [conformance kit](https://rullst.github.io/Rullst/book/provider-conformance.html)** | AWS SES and SendPulse mail; OpenAI and Anthropic Claude, and the DeepSeek and Ollama presets of the OpenAI-compatible adapter; Microsoft, Apple, Auth0, AWS Cognito, Facebook, X (Twitter), Discord, LinkedIn and generic OpenID Connect sign-in; the S3/R2 adapter of `rullst-media` |
+
+Help move an integration up a level: the tracking issue
+[#801](https://github.com/Rullst/Rullst/issues/801) lists one issue per provider
+that has never run against a real account. If you have one, pick an issue, say you
+will take it and report what happened; a successful run is recorded in the
+documentation and on the website with its date. Questions and company are welcome
+in the [Rullst community on Discord](https://discord.com/invite/2ntKFtsSjw).
 
 Other services are application code: write an adapter on the provider trait
 (payments, mail, video) or follow a
@@ -304,7 +311,10 @@ defines each promise, and the
 detailed feature and provider boundaries.
 [Scope and limits](https://rullst.github.io/Rullst/book/scope-and-limits.html)
 lists what Rullst does not do by design and what its own tests cannot
-establish.
+establish. [How Rullst is verified](https://rullst.github.io/Rullst/book/how-rullst-is-verified.html)
+lists the checks that run before a release, their evidence, and what they do
+not prove: no external security review has happened, and no automated test
+runs against a live provider account.
 
 <details>
 <summary><strong>Browse the 20 packages</strong></summary>
@@ -478,31 +488,39 @@ production data. [Assisted upgrade tutorial](https://rullst.github.io/Rullst/boo
 
 ## 🚀 Versions: v13 is a prerelease
 
-`13.0.0-alpha.6` is the latest v13 prerelease and the 13.0 feature freeze;
-`13.0.0-rc.1` and `13.0.0` follow. rc.1 takes fixes and documentation, and
-the changes the maintainer approved one by one after the freeze: the removal
+`13.0.0-rc.2` is the second release candidate for `13.0.0`, which follows;
+until it is on crates.io, `13.0.0-rc.1` (published on 26 November 2026) is
+the latest published v13 prerelease and the commands below need
+`=13.0.0-rc.1`. After the 13.0 feature freeze (`13.0.0-alpha.6`),
+rc.1 took fixes and documentation, and the changes the maintainer approved
+one by one after the freeze: the removal
 of `rullst-iot`'s simulator fixtures and new names for two `rullst-labs`
 variants (both breaking, [#778](https://github.com/Rullst/Rullst/pull/778)),
 and fewer connection pings in ORM pools
-([#780](https://github.com/Rullst/Rullst/pull/780)). Cargo
+([#780](https://github.com/Rullst/Rullst/pull/780)). rc.2 fixes two defects
+found in rc.1: a configuration read before `Server` starts no longer hides
+the `Rullst.toml` settings
+([#858](https://github.com/Rullst/Rullst/issues/858)), and the build-time
+checks of the local Studio and a loopback Nexus see an environment set in
+`.env` or `[app] env` ([#860](https://github.com/Rullst/Rullst/issues/860)). Cargo
 never selects a prerelease on its own, so `cargo install cargo-rullst` and
 `cargo add rullst` without a version still pick the end-of-life 12.x. Until
 13.0.0 is released, name the exact version:
 
 ```bash
-cargo install cargo-rullst --version =13.0.0-alpha.6 --locked
+cargo install cargo-rullst --version =13.0.0-rc.2 --locked
 ```
 
 Projects generated by `cargo rullst new` already pin the framework with
-`=13.0.0-alpha.6`. In a hand-written `Cargo.toml`, use `=` too: a plain
-`"13.0.0-alpha.6"` also accepts later prereleases, whose API may change.
+`=13.0.0-rc.2`. In a hand-written `Cargo.toml`, use `=` too: a plain
+`"13.0.0-rc.2"` also accepts later prereleases, whose API may change.
 `rullst` has no default features, so name the database profile you use and
 capabilities such as `auth` or `nexus`
 ([feature matrix](https://rullst.github.io/Rullst/book/feature-matrix.html)):
 
 ```toml
 [dependencies]
-rullst = { version = "=13.0.0-alpha.6", features = ["strict-postgres"] }
+rullst = { version = "=13.0.0-rc.2", features = ["strict-postgres"] }
 ```
 
 **The v12 line reached end of life on 16 October 2026**: 12.3.0 is its last
